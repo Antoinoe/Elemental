@@ -1,28 +1,26 @@
 using System;
 using UnityEngine;
 
-namespace elemental
+namespace elemental.player
 {
-    [RequireComponent(typeof(SpriteRenderer)), RequireComponent(typeof(CharacterController))]
-    public class PlayerVisualController : MonoBehaviour
+    [RequireComponent(typeof(SpriteRenderer)), RequireComponent(typeof(PlayerMovementController))]
+    public class PlayerSpriteController : MonoBehaviour
     {
         [SerializeField] private Color defaultColor, fireColor, earthColor, airColor;
         private SpriteRenderer spriteRenderer;
-        private CharacterController characterController;
+        private PlayerPowerBehaviourController powerBehaviourController;
 
         private readonly Color INVALID_STATE_COLOR = Color.white;
 
-        private void Awake()
+        internal void Initialize()
         {
-            characterController = GetComponent<CharacterController>();
             spriteRenderer = GetComponent<SpriteRenderer>();
+            powerBehaviourController = PlayerManager.Instance.PlayerPowerBehaviourController;
+            powerBehaviourController.OnPowerStateChanges += UpdateVisuals;
 
-            
-        }
-
-        private void Start()
-        {
-            characterController.PowerStateController.OnPowerStateChanges += UpdateVisuals;
+            //delete when game events are setup
+            Debug.LogWarning("PlayerSpriteController is triggering the event manually. This should be removed when game events are setup.");
+            powerBehaviourController.TriggerEvent();
         }
 
         private void UpdateVisuals(EPowerState state)
@@ -36,5 +34,6 @@ namespace elemental
                 _                   => INVALID_STATE_COLOR
             };
         }
+
     }
 }

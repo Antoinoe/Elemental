@@ -1,13 +1,14 @@
 using UnityEngine;
 
-namespace elemental
+namespace elemental.player
 {
     public class PlayerManager : MonoBehaviour
     {
         public static PlayerManager Instance { get; private set; }
 
-        [field : SerializeField] public CharacterController CharacterController { get; private set; }
-
+        [field: SerializeField] public PlayerMovementController PlayerMovementController { get; private set; }
+        [field: SerializeField] public PlayerSpriteController PlayerSpriteController { get; private set; }
+        public PlayerPowerBehaviourController PlayerPowerBehaviourController { get; private set; }
 
         private void Awake()
         {
@@ -20,6 +21,13 @@ namespace elemental
             Instance = this;
             DontDestroyOnLoad(gameObject);
             #endregion
+        }
+
+        public void Initialize()
+        {
+            PlayerMovementController.Initialize();
+            PlayerPowerBehaviourController = new PlayerPowerBehaviourController();
+            PlayerSpriteController.Initialize();
         }
     }
 }

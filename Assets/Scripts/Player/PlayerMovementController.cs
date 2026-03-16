@@ -1,10 +1,10 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using static UnityEditor.Searcher.SearcherWindow.Alignment;
 
-namespace elemental
+namespace elemental.player
 {
-    public class CharacterController : MonoBehaviour
+    public class PlayerMovementController : MonoBehaviour
     {
         [SerializeField] private bool canJump;
         [SerializeField] private bool canMove;
@@ -16,21 +16,6 @@ namespace elemental
         [SerializeField] private Transform groundCheck;
 
         private float horizontal;
-
-        public PowerStateController PowerStateController { get; private set; }
-
-        private void Awake()
-        {
-            canJump = true;
-            canMove = true;
-            canChangeState = true;
-            PowerStateController = new PowerStateController();
-        }
-
-        private void Start()
-        {
-            PowerStateController.Initialize();
-        }
 
         private void FixedUpdate()
         {
@@ -61,7 +46,7 @@ namespace elemental
         {
             if (canChangeState && context.performed)
             {
-                PowerStateController?.NextState();
+                PlayerManager.Instance.PlayerPowerBehaviourController.NextState();
             }
         }
 
@@ -69,6 +54,13 @@ namespace elemental
         {
             var value = Physics2D.OverlapCapsule(groundCheck.position, new Vector2(0.5f, 0.1f), CapsuleDirection2D.Horizontal, 0f, LayerMask.GetMask("Ground"));
             return value;
+        }
+
+        internal void Initialize()
+        {
+            canJump = true;
+            canMove = true;
+            canChangeState = true;
         }
     }
 }

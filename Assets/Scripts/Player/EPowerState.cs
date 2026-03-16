@@ -1,4 +1,4 @@
-namespace elemental
+namespace elemental.player
 {
     public enum EPowerState
     {
