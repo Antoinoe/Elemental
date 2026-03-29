@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 
 namespace elemental.player
 {
+
     public class PlayerMovementController : MonoBehaviour
     {
         [SerializeField] private bool canJump;
@@ -15,7 +16,17 @@ namespace elemental.player
         [SerializeField] private Rigidbody2D rb2D;
         [SerializeField] private Transform groundCheck;
 
+        internal event Action<EDirection> OnHorizontalDirectionChanges;
+
         private float horizontal;
+        private EDirection currentDirection;
+
+        private void Start()
+        {
+            //TODO : Set this elsewhere so everything triggers correctly
+            currentDirection = EDirection.Right;
+            OnHorizontalDirectionChanges?.Invoke(currentDirection);
+        }
 
         private void FixedUpdate()
         {
@@ -28,6 +39,18 @@ namespace elemental.player
             {
                 Vector2 input = context.ReadValue<Vector2>();
                 horizontal = input.x * moveSpeed;
+
+                //handle direction change
+                if(horizontal > 0 && currentDirection == EDirection.Left)
+                {
+                    currentDirection = EDirection.Right;
+                    OnHorizontalDirectionChanges?.Invoke(currentDirection);
+                }
+                else if(horizontal < 0 && currentDirection == EDirection.Right)
+                {
+                    currentDirection = EDirection.Left;
+                    OnHorizontalDirectionChanges?.Invoke(currentDirection);
+                }
             }
         }
 
